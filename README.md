@@ -1,6 +1,6 @@
 # The Battle of Waterloo, 18 June 1815
 
-The battle minute by minute, from the wet dawn to the meeting of Wellington
+The battle minute by minute, from the wet morning to the meeting of Wellington
 and Blücher at La Belle Alliance: part of
 [World at War](https://matsakelarsson.github.io/world-at-war/#/war/napoleonic-wars/16),
 where it opens from the Napoleonic Wars' step "The Hundred Days and Waterloo".
