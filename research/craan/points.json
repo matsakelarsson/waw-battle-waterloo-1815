@@ -1,0 +1,137 @@
+{
+  "image": "research/downloads/craan-1816.jpg (Commons: Plan du Champ de Bataille de Waterloo ... btv1b531005475.jpg, 13516 x 7347)",
+  "points": [
+    {
+      "name": "Hougoumont, the house",
+      "px": [
+        5426,
+        2992
+      ],
+      "lonlat": [
+        4.39504,
+        50.67051
+      ],
+      "osm": "way 993292558"
+    },
+    {
+      "name": "La Haye Sainte, the farm",
+      "px": [
+        4325,
+        3750
+      ],
+      "lonlat": [
+        4.4119,
+        50.67799
+      ],
+      "osm": "way 105616615"
+    },
+    {
+      "name": "La Belle Alliance",
+      "px": [
+        4193,
+        2783
+      ],
+      "lonlat": [
+        4.41354,
+        50.66845
+      ],
+      "osm": "way 425515585"
+    },
+    {
+      "name": "Papelotte",
+      "px": [
+        2932,
+        3964
+      ],
+      "lonlat": [
+        4.43414,
+        50.68015
+      ],
+      "osm": "way 27958627"
+    },
+    {
+      "name": "Plancenoit church",
+      "px": [
+        3126,
+        2068
+      ],
+      "lonlat": [
+        4.43001,
+        50.66076
+      ],
+      "osm": "way 305817699"
+    },
+    {
+      "name": "Mont-Saint-Jean farm",
+      "px": [
+        4461,
+        4569
+      ],
+      "lonlat": [
+        4.41104,
+        50.68583
+      ],
+      "osm": "way 430920009"
+    },
+    {
+      "name": "Le Caillou",
+      "px": [
+        3868,
+        903
+      ],
+      "lonlat": [
+        4.42074,
+        50.64607
+      ],
+      "osm": "way 72208608"
+    },
+    {
+      "name": "Braine-l'Alleud church",
+      "px": [
+        6992,
+        4145
+      ],
+      "lonlat": [
+        4.37078,
+        50.6825
+      ],
+      "osm": "way 44080678"
+    },
+    {
+      "name": "Frichermont, the château",
+      "px": [
+        2244,
+        3846
+      ],
+      "lonlat": [
+        4.44482,
+        50.67809
+      ],
+      "osm": "way 1287814067 (ruins)"
+    },
+    {
+      "name": "Mont-Saint-Jean, the fork of the Nivelles road",
+      "px": [
+        4658,
+        4905
+      ],
+      "lonlat": [
+        4.4072,
+        50.68955
+      ],
+      "osm": "roundabout of the N5 and N27"
+    },
+    {
+      "name": "The crossroads of the Charleroi and Ohain roads on the ridge",
+      "px": [
+        4337,
+        4013
+      ],
+      "lonlat": [
+        4.41198,
+        50.68041
+      ],
+      "osm": "node 243699666"
+    }
+  ]
+}
