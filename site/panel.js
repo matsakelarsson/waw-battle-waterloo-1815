@@ -1,17 +1,23 @@
 // The panel beside the map, laid out as a World at War story: the battle and
 // the time, the moment's title and text, its facts; then the people to follow,
 // with what happened to the one followed, the map key, and the sources.
-import { clock } from './battle-time.js';
+import { clock, dayAfter } from './battle-time.js';
 import { typeSwatch } from './units.js';
 import { groundAt, groundName, groundSwatch, insidePolygons } from './ground.js';
-import { GROUND_KINDS } from './lists.js';
+import { FENCE_SCALE, GROUND_KINDS } from './lists.js';
 import { hasGuns } from './sky.js';
 
 export const esc = (v) => String(v ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const $ = (id) => document.getElementById(id);
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 /** "18 June 1815"; a date before year 1 as "12 September 490 BCE". */
-export const dateText = (day) => { const [, bce, y, mo, d] = /^(-?)(\d+)-(\d+)-(\d+)$/.exec(day); return `${Number(d)} ${MONTHS[mo - 1]} ${Number(y)}${bce ? ' BCE' : ''}`; };
+export const dateText = (day, year = true) => { const [, bce, y, mo, d] = /^(-?)(\d+)-(\d+)-(\d+)$/.exec(day); return `${Number(d)} ${MONTHS[mo - 1]}${year ? ` ${Number(y)}${bce ? ' BCE' : ''}` : ''}`; };
+/** Whether the battle runs past midnight: then times are given with their date. */
+export const manyDays = (battle) => battle.end >= 1440;
+/** The day minute `m` falls on, counted from the battle's first (0), its date, and the minute within it. */
+export const dayOf = (battle, m) => { const n = Math.floor((m + 1e-6) / 1440); return { n, day: dayAfter(battle.day, n), inDay: m - n * 1440 }; };
+/** Minute `m` as a clock time; in a battle of more than one day with its date, "15:25, 3 July". */
+export const whenText = (battle, m) => { if (!manyDays(battle)) return clock(m); const { day, inDay } = dayOf(battle, m); return `${clock(inDay)}, ${dateText(day, false)}`; };
 
 /** The moment told at minute `m`: the last at or before it. */
 export function momentAt(moments, m) {
@@ -21,7 +27,8 @@ export function momentAt(moments, m) {
 }
 
 export function renderMoment(battle, mo) {
-  $('eyebrow').innerHTML = `<b>${esc(battle.name)}</b> · ${esc(dateText(battle.day))}${mo ? ` · ${esc(clock(mo.m))}` : ''}`;
+  const { day, inDay } = dayOf(battle, mo ? mo.m : battle.start);
+  $('eyebrow').innerHTML = `<b>${esc(battle.name)}</b> · ${esc(dateText(day))}${mo ? ` · ${esc(clock(inDay))}` : ''}`;
   $('momentTitle').textContent = mo ? mo.title : battle.name;
   // The places named in the text are links: they put the place at the map's centre.
   // A line may break on either side of a button, so the text touching it, such as
@@ -56,7 +63,7 @@ export function renderEvents(battle, followed, m) {
   list.hidden = !p;
   if (!p) { list.innerHTML = ''; return; }
   const head = `<li class="who"><b>${esc(p.name)}</b>${p.role ? ` · ${esc(p.role)}` : ''}</li>`;
-  list.innerHTML = head + (p.events.length ? p.events.map((e) => `<li class="${e.m <= m ? 'past' : 'later'}"><button type="button" data-m="${e.m}" class="evt"><time>${esc(clock(e.m))}</time> ${esc(e.text || e.kind)}</button></li>`).join('') : '<li class="later">Nothing recorded happened to them.</li>');
+  list.innerHTML = head + (p.events.length ? p.events.map((e) => `<li class="${e.m <= m ? 'past' : 'later'}"><button type="button" data-m="${e.m}" class="evt"><time>${esc(whenText(battle, e.m))}</time> ${esc(e.text || e.kind)}</button></li>`).join('') : '<li class="later">Nothing recorded happened to them.</li>');
 }
 
 export function renderLegend(battle) {
@@ -83,7 +90,7 @@ export function renderNotes(battle, terrainSource) {
 
 const BUILT = { block: 'Houses', square: 'Market square', castle: 'Castle', church: 'Church', building: 'Building' };
 /** The pop-up for a spot of ground (metres): the building there, or what the ground was. */
-const KIND_NAMES = { hill: 'Hill', gate: 'Gate', church: 'Church', castle: 'Castle', windmill: 'Windmill', monument: 'Monument', wall: 'Wall', moat: 'Moat', road: 'Road', track: 'Track', street: 'Street', ditch: 'Ditch', stream: 'Stream', river: 'River', hedge: 'Hedge', earthwork: 'Earthwork' };
+const KIND_NAMES = { hill: 'Hill', gate: 'Gate', church: 'Church', castle: 'Castle', windmill: 'Windmill', monument: 'Monument', wall: 'Wall', moat: 'Moat', road: 'Road', track: 'Track', street: 'Street', ditch: 'Ditch', stream: 'Stream', river: 'River', hedge: 'Hedge', fence: 'Fence', earthwork: 'Earthwork' };
 const lineDistance = ([x, y], line) => {
   let best = Infinity;
   for (let k = 1; k < line.length; k++) {
@@ -93,8 +100,9 @@ const lineDistance = ([x, y], line) => {
   }
   return best;
 };
-export function groundPop(battle, pt, m, near = 20) {
-  const visible = (f) => (f.from == null || f.from <= m) && (f.until == null || m < f.until);
+export function groundPop(battle, pt, m, near = 20, scale = 1) {
+  // Fences only once they are drawn (FENCE_SCALE), and only close to one: a field's many fences would take the taps meant for the ground.
+  const visible = (f) => (f.from == null || f.from <= m) && (f.until == null || m < f.until) && (f.kind !== 'fence' || scale > FENCE_SCALE);
   // A place (a gate, a church), then a line (a wall, a road), within `near` metres of the tap.
   const named = (f) => {
     const title = f.name || (f.settlement ? `${KIND_NAMES[f.kind] || f.kind}, ${f.settlement}` : KIND_NAMES[f.kind] || f.kind);
@@ -102,7 +110,7 @@ export function groundPop(battle, pt, m, near = 20) {
   };
   const point = battle.terrain.features.filter((f) => f.at && visible(f) && f.kind !== 'hill').map((f) => [f, Math.hypot(f.at[0] - pt[0], f.at[1] - pt[1])]).filter(([, d]) => d < near).sort((a, b) => a[1] - b[1])[0];
   if (point) return named(point[0]);
-  const line = battle.terrain.features.filter((f) => f.lines && visible(f) && f.kind !== 'street').map((f) => [f, Math.min(...f.lines.map((l) => lineDistance(pt, l)))]).filter(([f, d]) => d < Math.max(near * 0.6, (f.width || 0) / (f.kind === 'hill' ? 4 : 2))).sort((a, b) => a[1] - b[1])[0];
+  const line = battle.terrain.features.filter((f) => f.lines && visible(f) && f.kind !== 'street').map((f) => [f, Math.min(...f.lines.map((l) => lineDistance(pt, l)))]).filter(([f, d]) => d < Math.max(near * (f.kind === 'fence' ? 0.5 : 0.6), (f.width || 0) / (f.kind === 'hill' ? 4 : 2))).sort((a, b) => a[1] - b[1])[0];
   if (line) return named(line[0]);
   const built = [...battle.terrain.features].reverse().find((f) => BUILT[f.kind] && f.polygons && visible(f) && insidePolygons(pt, f.polygons))
     || [...battle.terrain.features].reverse().find((f) => (f.kind === 'woods' || f.kind === 'water' || f.kind === 'marsh' || f.kind === 'village' || f.kind === 'town') && f.polygons && visible(f) && insidePolygons(pt, f.polygons));
