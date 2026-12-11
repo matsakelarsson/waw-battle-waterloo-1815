@@ -1,0 +1,155 @@
+# World at War: battle template
+
+A template for telling one battle minute by minute, as a part of
+[World at War](https://matsakelarsson.github.io/world-at-war/). Each battle
+lives in a repository of its own, `waw-battle-<id>`, made from this one with
+GitHub's **Use this template**; World at War opens it from the war's step in a
+full-screen overlay. How to make one, and why it is built this way:
+[BATTLES.md](BATTLES.md).
+
+What a battle site shows:
+
+- **The ground as it was**: what the troops walked and rode on (ploughland,
+  stubble, meadow, gardens, wet ground…), each with its own texture and a line
+  on what it meant for horse and foot; the relief as estimated for the battle
+  (never today's ground as it is); and the features of the time: woods,
+  streams, roads and their ditches, windmills, and towns drawn block by block
+  within their walls and gates.
+- **The units**, to scale: blocks in their side's colour, frontage across and
+  depth along the way they face, with a NATO-style mark for the arm (a cross
+  for foot, a slash for horse, a dot for guns) and their size above; ships as
+  hulls, aircraft as planes. Engaged units are hatched, routed ones broken up,
+  destroyed ones left as an outline. Where a unit went in the last half hour
+  trails behind it, with chevrons while it moves.
+- **The people**: follow anyone and the map keeps them at its centre, draws
+  the way they went and lists what happened to them; drag the map to let go.
+- **Time without steps**: World at War's dial, turning smoothly through the
+  battle; drag it, flick it, swipe it, or play the battle.
+
+Addresses: `#/t/11:30` opens at a time, `#/follow/<person>` follows someone,
+both together as `#/t/11:30/follow/<person>`; `?theme=light|dark`, and
+`?embed=1` (used by the overlay) hides the header and footer.
+
+## Working on it
+
+```sh
+npm install
+npm test                     # unit tests, no build
+node tools/terrain.mjs       # elevation → terrain/ (once, and when the view changes)
+npm run build                # check battle.yaml and write dist/
+node tools/serve.mjs         # http://localhost:8080/
+node tools/probe.mjs --phone '#/t/10:00' shot.png   # a screenshot in a headless browser
+```
+
+| File | What it is |
+| --- | --- |
+| `battle.yaml` | The battle: its sides, terrain, units, people, moments and sources (below) |
+| `terrain/` | The estimated relief's hillshade and contours, made by `tools/terrain.mjs`, committed |
+| `site/` | The page; it loads the dial, chevrons and colour tokens from World at War's `shared/v1/` |
+| `tools/compile.mjs` | Checks `battle.yaml` and compiles it to `dist/data/battle.json` |
+| `tools/terrain.mjs` | The estimated relief (Copernicus GLO-30, smoothed, plus landforms) → `terrain/hillshade.png` and `terrain/terrain.json` |
+| `tools/sync.mjs` | Copies the template's code into one battle repository, or `--all` of them (then tests and builds each); `--check` fails when a battle differs from the template, and `--check --staged` (what a battle commit holds) runs before every battle commit (`.githooks/pre-commit`) |
+| `tools/probe.mjs` | Drives the built site in a headless browser with real input: screenshots at deep links (`--phone`, `--dark`, `--at lon,lat,km`), or a library for scripted checks with `?debug`'s `window.battleDebug` (camera, frame times) |
+| `research/` | In a battle repository: what was measured or fetched to draw it (way IDs, the points a period map was fitted on, scripts), so a later check starts from it |
+| `.github/workflows/pages.yml` | Tests, builds and deploys to GitHub Pages on every push to `main` |
+
+## battle.yaml
+
+Words follow World at War's glossary. Times are local clock times,
+`"YYYY-MM-DDTHH:MM"`, all between `start` and `end`; places are `[lon, lat]`.
+
+- `id`, `name`; `war` and `step`: the World at War war id and the step number
+  (from 1) the battle opens from; `start`, `end`.
+- `view`: `center: [lon, lat]` and `size_km: [width, height]`, the frame the
+  battle opens on and the area `tools/terrain.mjs` covers (with a margin).
+- `sides`: `id`, `name`, `ink` (one of World at War's inks: `site/lists.js`),
+  `polities` (World at War polity ids, optional).
+- `terrain`: `relief` (below, "Terrain"); `ground`: a `default` `{ kind,
+  text, source }` for most of the field and `areas` that differ, each `{ kind,
+  name, polygon, text, source, estimate, why }` (kinds: `site/lists.js`,
+  `GROUND_KINDS`; `text` says what the going was like); `features`, each with
+  `kind`, `name`, `source`, and by kind a `polygon` (or `polygons`), a `line`
+  (or `lines`, with an optional `width_m`), or a point `at` (kinds and their
+  shapes: `TERRAIN_KINDS`). A town is drawn from `block`s (one polygon per
+  block of houses, with its `settlement`), `street`s, a `square`, a `wall`
+  with `gate`s, a `moat`, and a `castle` and `church` (polygon or point).
+  `from` and `until` (times) show a feature only for part of the battle (a
+  village set on fire). Roads and tracks are shaded with the relief, and where
+  they climb 5 % or more (on the ground as estimated, from the elevation grid
+  `tools/terrain.mjs` keeps in `terrain/terrain.json`) they get chevrons
+  pointing uphill, as on road maps: one to 9 %, two to 13 %, three steeper;
+  run `tools/terrain.mjs` again for a battle made before this. Draw a road
+  with enough points to follow its bends: a few straight segments read as a
+  modern ruler line. `aliases` lists other names the moments use for a
+  feature (`["No. 4"]` for "Redoubt No. 4"; "the castle"): see `moments`.
+- `units`: `id`, `side`, `name`, `short` (a label for when zoomed out),
+  `type` and `echelon` (`site/lists.js`), `strength`, `commander` (a person's
+  id), and a `track` of timed points: `{ t, at, facing, frontage_m, depth_m,
+  state, strength, note }`. `facing` is degrees clockwise from north; without
+  it a unit faces the way it moves. A `state` (`formed`, `moving`, `engaged`,
+  `routed`, `destroyed`) lasts until a later point changes it. Between points a
+  unit moves in a straight line at an even pace, so add points where it turned
+  or stood still.
+- `people`: `id`, `name`, `role`, `side`, and a `track` of `{ t, at }` or
+  `{ t, with: <unit id> }` (riding with a unit, wherever it goes); `events`:
+  `{ t, kind, text, at }`, kinds `wounded`, `killed`, `captured`, `command`,
+  `arrives`, `leaves`, and `action` (anything else they did). An event with `at` is marked on the map; after `leaves`
+  the person is no longer drawn (unless followed).
+- `moments`: the story, `{ t, title, body: [paragraphs], facts: [[label,
+  value]], view: { center, size_km } }`. The panel tells the latest moment at
+  or before the time on the dial; `view` frames the map when the site opens at
+  that moment. After that the map moves only when the reader moves it or
+  follows someone, or taps a place in the text. Places are found in the text
+  by the build: a feature's or ground area's name (and a settlement's, from
+  its blocks), the name without a trailing "(…)" and the capitalised name
+  inside one ("Redoubt No. 3 (Arabtabia)" is also "Redoubt No. 3" and
+  "Arabtabia"), a leading "The" also as "the", and its `aliases`; matching is
+  case-sensitive and whole words. Each place found is a link that puts it at
+  the map's centre and outlines it, and is named on the map, whatever the
+  zoom, while the moment is told. Reword a name that is not the place
+  ("Battery No. 3" would be Redoubt No. 3).
+- `weather` (optional): `text` and `source` for the key; `light: { first,
+  last }` (times of first and last light: the map warms at dawn, dims at dusk
+  and darkens after); `haze: [{ t, amount }]` (0 clear to 1 thick, straight
+  between the times given); `wind: { from, kmh }` (degrees it blows from;
+  leave it out if not known, and smoke spreads where it rose); `fires: [{
+  name, at, radius_m, from, until, text }]` (a glow and a plume of smoke).
+  Gun smoke needs no data: it rises wherever a unit that fires is `engaged`.
+- `notes`, `sources`: `[{ title, url }]`.
+
+`npm run build` stops on errors (a unit on an unknown side, a track out of
+time order, a time outside the battle) and warns of points far outside the
+view and features without a source.
+
+## Terrain
+
+Today's ground is never drawn as it is: it has railway embankments, spoil
+heaps, buildings and new roads in it. `tools/terrain.mjs` estimates the ground
+at the time of the battle from `terrain.relief`:
+
+```yaml
+relief:
+  base_smoothing_m: 350   # keep only the broad lie of the land from today's elevation
+  exaggeration: 4         # so that the low rises of a plain read (default 4)
+  contour_interval_m: 10  # optional; by default a round interval giving about a dozen levels
+  exclude:                # modern works, filled in from the ground round them
+    - { name: Railway embankment, polygon: [...], source: ..., why: ... }
+  landforms:              # from the sources, in metres above (or below) the smoothed base
+    - { kind: hill, name: ..., at: [lon, lat], height_m: 4, radius_m: 300, source: ... }
+    - { kind: ridge, line: [...], height_m: 2, width_m: 200, source: ... }
+    - { kind: valley, line: [...], depth_m: 1.5, width_m: 120, source: ... }
+    - { kind: bank, line: [...], height_m: 1, width_m: 15, source: ... }   # negative: a sunken road
+```
+
+The broad lie of the land changes little in centuries, so it is kept; what the
+sources tell (a windmill hill, a stream's valley, a causeway) is added; where
+they are silent, make a reasoned estimate, mark it `estimate: true` and say
+`why`. The method is shown in the site's key.
+
+Elevation: Copernicus GLO-30 digital surface model, © DLR e.V. 2010–2014 and
+© Airbus Defence and Space GmbH 2014–2018, provided under COPERNICUS by the
+European Union and ESA; all rights reserved.
+
+## Licence
+
+GPL-3.0 (LICENSE), as World at War, whose code the site shares.
