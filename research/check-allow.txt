@@ -1,0 +1,88 @@
+# Track-check findings this battle means (npm run tracks). One key per line, as printed after "allow:".
+
+# The Hougoumont garrison: the Guards' light companies and the Nassauers hold the same house, garden and orchard together all afternoon (Siborne, 342-343, 381-384)
+overlap al-houg-guards × al-houg-nassau  # Hougoumont garrison
+
+# Allied right during the great cavalry attacks: brigades, cavalry and guns move up and back through the intervals of the squares, a few minutes at a time (Grant's hussars behind the squares, steadying the Brunswickers, Siborne 451-456; guns firing between the squares, 447; Vandeleur comes up through Best's Hanoverians, 422)
+overlap al-adam × al-brunswick  # squares, cavalry and guns in the charges
+overlap al-adam × al-bull  # squares, cavalry and guns in the charges
+overlap al-adam × al-grant  # squares, cavalry and guns in the charges
+overlap al-brunswick × al-grant  # squares, cavalry and guns in the charges
+overlap al-chalkett × al-brunswick  # squares, cavalry and guns in the charges
+overlap al-duplat × al-brunswick  # squares, cavalry and guns in the charges
+overlap al-duplat × al-grant  # squares, cavalry and guns in the charges
+overlap al-kielmansegge × al-3hkgl  # squares, cavalry and guns in the charges
+overlap al-maitland × al-adam  # squares, cavalry and guns in the charges
+overlap al-mitchell × al-grant  # squares, cavalry and guns in the charges
+overlap al-vandeleur × al-vincke  # squares, cavalry and guns in the charges
+
+# The general advance on the right: the second line goes forward through the first (d'Aubremé's and Detmers's, Siborne 537, 591) and the troops behind Hougoumont pour into its enclosures where the garrison stands (569)
+overlap al-brunswick × al-detmers  # second line through the first, the general advance
+overlap al-chalkett × al-detmers  # second line through the first, the general advance
+overlap al-daubreme × al-grant  # second line through the first, the general advance
+overlap al-detmers × al-daubreme  # second line through the first, the general advance
+overlap al-detmers × al-grant  # second line through the first, the general advance
+overlap al-duplat × al-daubreme  # second line through the first, the general advance
+overlap al-houg-guards × al-daubreme  # second line through the first, the general advance
+overlap al-houg-guards × al-duplat  # second line through the first, the general advance
+overlap al-houg-nassau × al-duplat  # second line through the first, the general advance
+overlap al-houg-nassau × al-grant  # second line through the first, the general advance
+overlap al-kruse × al-detmers  # second line through the first, the general advance
+overlap al-maitland × al-detmers  # second line through the first, the general advance
+overlap al-vandeleur × al-grant  # second line through the first, the general advance
+
+# Wellington's and Blücher's armies are allies, not enemies: Zieten's cavalry comes down beside the Nassauers at Papelotte (Siborne, 541-542)
+close al-nassau2 × pr-cav1  # allied armies
+
+# The Guard's left columns climb past the two Coldstream companies kept with the colours behind Hougoumont; the notes give them no fight there and place them only in reserve (Siborne, 446)
+close al-byng × fr-cambronne  # Guard columns past the Coldstream colours
+close al-byng × fr-midguard2  # Guard columns past the Coldstream colours
+
+# D'Erlon's columns go forward, and fall back, through the intervals of the grand battery standing in front of them
+overlap fr-allix × fr-grandbattery  # through the grand battery
+overlap fr-donzelot × fr-grandbattery  # through the grand battery
+overlap fr-marcognet × fr-grandbattery  # through the grand battery
+
+# The French cavalry going up and coming back through each other and through Reille's line in the great charges: Milhaud's cuirassiers with the Guard's red lancers and chasseurs behind, then Kellermann and Guyot (Siborne, 443-467); Domon and Milhaud cross behind d'Erlon before his attack
+overlap fr-bachelu × fr-kellermann  # cavalry in the great charges
+overlap fr-domon × fr-milhaud  # cavalry in the great charges
+overlap fr-donzelot × fr-milhaud  # cavalry in the great charges
+overlap fr-foy × fr-kellermann  # cavalry in the great charges
+overlap fr-guardlightcav × fr-guardheavycav  # cavalry in the great charges
+overlap fr-kellermann × fr-guardheavycav  # cavalry in the great charges
+overlap fr-kellermann × fr-guardlightcav  # cavalry in the great charges
+overlap fr-milhaud × fr-guardlightcav  # cavalry in the great charges
+
+# The Guard's columns go up through Reille's men and the remains of the cavalry that fill the gap between the corps behind the Guard (Siborne, 508)
+overlap fr-bachelu × fr-cambronne  # Guard columns through the cavalry remnants
+overlap fr-bachelu × fr-midguard2  # Guard columns through the cavalry remnants
+overlap fr-cambronne × fr-guardheavycav  # Guard columns through the cavalry remnants
+overlap fr-kellermann × fr-cambronne  # Guard columns through the cavalry remnants
+overlap fr-kellermann × fr-midguard2  # Guard columns through the cavalry remnants
+overlap fr-midguard2 × fr-cambronne  # Guard columns through the cavalry remnants
+overlap fr-midguard2 × fr-guardheavycav  # Guard columns through the cavalry remnants
+overlap fr-milhaud × fr-midguard1  # Guard columns through the cavalry remnants
+
+# The rout: the stream of fugitives runs past and through the bodies still in order on its way to Rossomme (Siborne, 568-570, 573); in the corridor down the high road they no longer overlap
+overlap fr-1gren × fr-guardheavycav  # stream of fugitives
+overlap fr-allix × fr-simmer  # stream of fugitives
+overlap fr-bachelu × fr-guardlightcav  # stream of fugitives
+overlap fr-donzelot × fr-1gren  # stream of fugitives
+overlap fr-donzelot × fr-midguard2  # stream of fugitives
+overlap fr-durutte × fr-jacquinot  # stream of fugitives
+overlap fr-foy × fr-jerome  # stream of fugitives
+overlap fr-jacquinot × fr-domon  # stream of fugitives
+overlap fr-jeannin × fr-youngguard  # stream of fugitives
+overlap fr-marcognet × fr-simmer  # stream of fugitives
+overlap fr-midguard2 × fr-1gren  # stream of fugitives
+overlap fr-midguard2 × fr-guardlightcav  # stream of fugitives
+overlap fr-milhaud × fr-1gren  # stream of fugitives
+overlap fr-milhaud × fr-midguard2  # stream of fugitives
+overlap fr-simmer × fr-jeannin  # stream of fugitives
+overlap fr-simmer × fr-youngguard  # stream of fugitives
+
+# Jacquinot's lancers ride through Marcognet's broken column to catch the Union Brigade among the guns (Siborne, 421)
+overlap fr-marcognet × fr-jacquinot  # lancers through Marcognet
+
+# The Old Guard battalions go into Plancenoit through the Young Guard holding it (Siborne, 501)
+overlap fr-youngguard × fr-oldguard-planc  # Old Guard into Plancenoit
