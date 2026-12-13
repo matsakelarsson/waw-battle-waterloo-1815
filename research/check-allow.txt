@@ -1,4 +1,5 @@
 # Track-check findings this battle means (npm run tracks). One key per line, as printed after "allow:".
+allies: allies prussians  # Wellington's and Blücher's armies, one side on the field
 
 # The Hougoumont garrison: the Guards' light companies and the Nassauers hold the same house, garden and orchard together all afternoon (Siborne, 342-343, 381-384)
 overlap al-houg-guards × al-houg-nassau  # Hougoumont garrison
@@ -30,9 +31,6 @@ overlap al-houg-nassau × al-grant  # second line through the first, the general
 overlap al-kruse × al-detmers  # second line through the first, the general advance
 overlap al-maitland × al-detmers  # second line through the first, the general advance
 overlap al-vandeleur × al-grant  # second line through the first, the general advance
-
-# Wellington's and Blücher's armies are allies, not enemies: Zieten's cavalry comes down beside the Nassauers at Papelotte (Siborne, 541-542)
-close al-nassau2 × pr-cav1  # allied armies
 
 # The Guard's left columns climb past the two Coldstream companies kept with the colours behind Hougoumont; the notes give them no fight there and place them only in reserve (Siborne, 446)
 close al-byng × fr-cambronne  # Guard columns past the Coldstream colours
@@ -86,3 +84,5 @@ overlap fr-marcognet × fr-jacquinot  # lancers through Marcognet
 
 # The Old Guard battalions go into Plancenoit through the Young Guard holding it (Siborne, 501)
 overlap fr-youngguard × fr-oldguard-planc  # Old Guard into Plancenoit
+overlap al-orange-nassau × pr-1  # Zieten's 1st Brigade comes down into Papelotte among the Nassauers and fires on them, taking them for French (Siborne, 541)
+overlap al-nassau2 × pr-1  # the same, at La Haye (Siborne, 541)

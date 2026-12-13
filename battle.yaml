@@ -1875,7 +1875,7 @@ units:
       - { t: 1815-06-18T20:04, at: [4.43679, 50.68041], facing: 250, state: moving, frontage_m: 350, depth_m: 150 }
       - { t: 1815-06-18T20:15, at: [4.43253, 50.67501], facing: 200, state: engaged, frontage_m: 350, depth_m: 150, note: "Up the heights against Durutte with the Nassauers; takes the guns at the angle of the French line (Siborne, 570)" }
       - { t: 1815-06-18T20:44, at: [4.43253, 50.67501], facing: 200, state: moving, frontage_m: 350, depth_m: 150 }
-      - { t: 1815-06-18T21:00, at: [4.42825, 50.67019], facing: 200, state: moving, frontage_m: 350, depth_m: 150 }
+      - { t: 1815-06-18T21:00, at: [4.43180, 50.67019], facing: 200, state: moving, frontage_m: 350, depth_m: 150 }
   - id: pr-cav1
     side: prussians
     name: "Reserve cavalry of I Corps (Brandenburg Dragoons and Uhlans, 1st Silesian Hussars)"
@@ -1893,6 +1893,8 @@ units:
       - { t: 1815-06-18T20:15, at: [4.42616, 50.67232], facing: 180, state: engaged, frontage_m: 350, depth_m: 120, note: "Flanking Wellington's left in the advance (Siborne, 569)" }
       - { t: 1815-06-18T20:28, at: [4.42616, 50.67232], facing: 180, state: moving, frontage_m: 350, depth_m: 120 }
       - { t: 1815-06-18T20:40, at: [4.41907, 50.66063], facing: 190, state: engaged, frontage_m: 300, depth_m: 150, note: "Ahead of the allied infantry towards Rossomme, blocked by the fugitives; in the dark a Prussian regiment clashes with the 18th Hussars (Siborne, 573, 580)" }
+      - { t: 1815-06-18T21:05, at: [4.41700, 50.65200], facing: 195, state: engaged, frontage_m: 60, depth_m: 300, note: "On after the French down the high road: the pursuit, led by Gneisenau, lasts through the night (Siborne, 584)" }
+      - { t: 1815-06-18T21:15, at: [4.41450, 50.64450], facing: 195, state: gone, frontage_m: 60, depth_m: 300 }
 
 people:
   - id: napoleon
