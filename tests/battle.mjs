@@ -247,6 +247,18 @@ test('someone riding with a unit stays with it, then rides to their next place i
   assert.deepEqual(personAt(p, 100, units).at, [2000, 0]);
 });
 
+test('aboard an aircraft or a ship someone stays aboard until it brings them near their next place', async () => {
+  const { personAt } = await import('../site/people.js');
+  // A plane flies 100 km back to its carrier, which steams 10 km meanwhile, and lands at 100.
+  const units = new Map([
+    ['plane', { id: 'plane', type: 'aircraft', track: [{ m: 0, at: [-100000, 0] }, { m: 100, at: [10000, 0] }] }],
+    ['ship', { id: 'ship', type: 'carrier', track: [{ m: 0, at: [0, 0] }, { m: 100, at: [10000, 0] }] }],
+  ]);
+  const p = { track: [{ m: 0, with: 'plane' }, { m: 100, with: 'ship' }] };
+  assert.deepEqual(personAt(p, 50, units).at, [-45000, 0]);   // with the plane, not crawling toward the ship
+  assert.deepEqual(personAt(p, 100, units).at, [10000, 0]);
+});
+
 test('places are found in a moment by name, part of a name, a leading "the" and aliases', () => {
   const features = [
     { kind: 'earthwork', name: 'Redoubt No. 1 (Canrobert\'s Hill)', lines: [[[0, 0], [10, 10]]], aliases: ['No. 1'] },
@@ -304,4 +316,46 @@ test('a unit can go over to another side at a point of its track', async () => {
   assert.equal(sideAt(c, at), other);
   u.track[0].side = 'nobody';
   assert.ok(compileBattle(b).errors.some((e) => /side nobody is not one of the sides/.test(e)));
+});
+
+test('a battle across the 180° meridian writes longitudes on past it, and they lie where they should', () => {
+  const b = {
+    id: 'x', name: 'X', start: '1942-06-04T09:00', end: '1942-06-04T10:00', view: { center: [-179.5, 30], size_km: [200, 200] },
+    sides: [{ id: 'a', name: 'A', ink: 'blue' }, { id: 'b', name: 'B', ink: 'red' }],
+    units: [{ id: 'u', side: 'a', type: 'carrier', track: [{ t: '1942-06-04T09:00', at: [-180.5, 30] }, { t: '1942-06-04T10:00', at: [-179.5, 30] }] }],
+    moments: [{ t: '1942-06-04T09:00', title: 'T', body: ['x'] }], sources: [{ title: 's' }],
+  };
+  const { battle, errors } = compileBattle(b);
+  assert.deepEqual(errors, []);
+  const x = battle.units[0].track[0].at[0];
+  assert.ok(Math.abs(x + 96400) < 200, `179.5° E lies 96 km west of 179.5° W at 30° N, not ${x}`);
+  b.units[0].track[0].at = [-361, 30];
+  assert.ok(compileBattle(b).errors.some((e) => /expected \[lon, lat\]/.test(e)));
+});
+
+test('carriers and submarines are ships; runways and islands are features', async () => {
+  const { UNIT_TYPES, TERRAIN_KINDS } = await import('../site/lists.js');
+  assert.equal(UNIT_TYPES.carrier.kind, 'ship');
+  assert.equal(UNIT_TYPES.submarine.kind, 'ship');
+  assert.deepEqual(TERRAIN_KINDS.runway, ['line']);
+  assert.deepEqual(TERRAIN_KINDS.island, ['label']);
+});
+
+test('a ship out of action but afloat is disabled, and compiles', async () => {
+  const { UNIT_STATES } = await import('../site/lists.js');
+  assert.ok(UNIT_STATES.includes('disabled'));
+});
+
+test('the open sea may reach far past the view without a warning; any other far point warns', () => {
+  const sea = (ring) => ({ kind: 'water', name: 'Sea', source: 's', polygons: [ring] });
+  const b = {
+    id: 'x', name: 'X', start: '1942-06-04T09:00', end: '1942-06-04T10:00', view: { center: [-177, 30], size_km: [200, 200] },
+    sides: [{ id: 'a', name: 'A', ink: 'blue' }, { id: 'b', name: 'B', ink: 'red' }],
+    terrain: { features: [sea([[-190, 20], [-165, 20], [-165, 40], [-190, 40], [-190, 20]])] },
+    moments: [{ t: '1942-06-04T09:00', title: 'T', body: ['x'] }], sources: [{ title: 's' }],
+  };
+  const far = (r) => r.warnings.filter((w) => /well outside/.test(w));
+  assert.deepEqual(far(compileBattle(b)), []);
+  b.terrain.features[0] = sea([[-176, 30], [-170, 30], [-170, 31], [-176, 30]]);
+  assert.equal(far(compileBattle(b)).length, 1, 'a lake that does not surround the view, far off');
 });

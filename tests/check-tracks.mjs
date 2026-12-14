@@ -50,6 +50,10 @@ test('tools/research/tracks.mjs: p and n times land on the days either side, acr
   assert.equal(T.stamp(T.minutes('p23:30')), '1700-11-30T23:30');
   assert.equal(T.stamp(T.minutes('08:05')), '1700-12-01T08:05');
   assert.equal(T.stamp(T.minutes('n00:10')), '1700-12-02T00:10');
+  assert.equal(T.stamp(T.minutes('n305:01')), '1700-12-04T05:01');
+  assert.equal(T.stamp(T.minutes('p223:00')), '1700-11-29T23:00');
+  assert.throws(() => T.minutes('2:00x'));
+  for (const t of ['p223:00', 'p23:30', '08:05', 'n00:10', 'n305:01']) assert.equal(T.time(T.minutes(t)), t);
 });
 
 test('allies are friends; aircraft fly fast and over anything; ships keep to 700 m/min', async () => {
@@ -68,6 +72,15 @@ test('allies are friends; aircraft fly fast and over anything; ships keep to 700
   assert.deepEqual(checkTracks(sail).findings.map((f) => f.kind), []);
   sail.units[1].track[1].at = [28.2 + 2500 / 56800, 59.38];
   assert.ok(checkTracks(sail).findings.some((f) => f.kind === 'fast'));
+  // A warship of 1942 makes 30 knots and more (1,000 m a minute), not 40.
+  const steam = structuredClone(sail);
+  for (const u of steam.units) for (const p of u.track) p.t = p.t.replace('1700-11-30', '1942-06-04').replace('1700-12-01', '1942-06-05');
+  Object.assign(steam, { start: '1942-06-04T22:00', end: '1942-06-05T02:00' });
+  steam.people[0].events[0].t = '1942-06-05T01:00';
+  steam.units[1].track[1].at = [28.2 + 3000 / 56800, 59.38];
+  assert.ok(!checkTracks(steam).findings.some((f) => f.kind === 'fast'));
+  steam.units[1].track[1].at = [28.2 + 3600 / 56800, 59.38];
+  assert.ok(checkTracks(steam).findings.some((f) => f.kind === 'fast'));
 });
 
 test('a unit that goes over to the other side is checked as its new side from then on', () => {
@@ -82,4 +95,17 @@ test('a unit that goes over to the other side is checked as its new side from th
   assert.ok(close && /22:00/.test(close.text));
   b.units[1].track[0].side = 'x';
   assert.equal(checkTracks(b).findings.some((f) => f.key === 'close a × b'), false);
+});
+
+test('tools/research/tracks.mjs prints named: false for a unit drawn without its name', async () => {
+  const { tracks } = await import('../tools/research/tracks.mjs');
+  const T = tracks({ origin: [28, 59], kx: 57000, ky: 111000, day: '1700-12-01' });
+  T.U('a', 'x', 'A', '', 'ship', null, null, null, [['08:00', [0, 0], 0, 10, 50, 'moving'], ['09:00', [1000, 0], 0, 10, 50, 'moving']]).named = false;
+  T.U('b', 'x', 'B', 'B', 'ship', null, null, null, [['08:00', [0, 500], 0, 10, 50, 'moving']]);
+  const log = console.log, err = process.stderr.write; let out = '';
+  console.log = (s) => { out += s; }; process.stderr.write = () => true;
+  try { T.print(); } finally { console.log = log; process.stderr.write = err; }
+  const { units } = JSON.parse(out);
+  assert.match(units, /id: a\n {4}side: x\n {4}name: "A"\n {4}short: ""\n {4}named: false\n/);
+  assert.equal(units.match(/named: false/g).length, 1);
 });

@@ -97,7 +97,8 @@ A finding the battle means (a surrender, horse swimming a river) goes in
 `allies: <side> <side> …`: they are checked as friends (their blocks must not
 stack), not enemies. A unit's size, where its track leaves it out, is the
 one the site draws; aircraft are held to no speed, ships and landing craft to
-700 m/min, and troops aboard a ship or aircraft overhead do not overlap it.
+700 m/min (1,150 m/min, 37 knots, in a battle from 1900 on), and troops aboard
+a ship or aircraft overhead do not overlap it.
 Ships are checked as drawn: a ship forced round on a circle under half her
 own, or turning more than 135° between two legs under way, is a finding.
 A battle with that file has the check run by the
@@ -135,7 +136,7 @@ share, so that a fix reaches every battle:
   and `@@UNITS@@` and `@@PEOPLE@@` from what `research/units.mjs` prints.
 - `tracks.mjs`: what `units.mjs` builds units and people with (places in
   metres from an origin; times "HH:MM", "pHH:MM" the day before, "nHH:MM"
-  the day after) and the printer that writes their YAML.
+  the day after, "n2HH:MM" the day after that, and so on) and the printer that writes their YAML.
 - `grid.mjs`: a raster over the frame, the way back to polygons, and
   `writeWet` for the river the checks read.
 - `features.mjs`: `item()`, one YAML line for an area or feature, which
