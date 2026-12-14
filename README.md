@@ -68,4 +68,4 @@ work. `npm install`, `npm test`, `npm run build`, `node tools/serve.mjs`.
 in `research/check-allow.txt`, each with why.
 How the ground was drawn, and how to draw it again: `research/README.md`.
 
-GPL-3.0 (LICENSE).
+GPL-3.0 (LICENSE), with the attribution terms in NOTICE.md.
